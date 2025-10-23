@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feliz Cumpleaños Abi ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+      /* --- BASE Y VARIABLES --- */
+      *, *::after, *::before {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --dark-color: #000;
+        --rose-red: #ff0000;
+        --stem-green: #116011;
+        --leaf-green: #228B22;
+        --leaf-glow: #39d65e;
+        --star-color: #fff;
+        --shooting-star-color: #fff;
+      }
+
+      html, body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        position: relative;
+        background-color: transparent; 
+        perspective: 1000px;
+        overflow-x: hidden; /* Evita scroll horizontal en móviles */
+      }
+      
+      .main-content {
+          position: fixed; 
+          top: 0;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          z-index: 60; 
+          pointer-events: none; 
+      }
+      .main-content > * {
+          pointer-events: auto; 
+      }
+
+      /* --- CIELO ESTRELLADO --- */
+      .night {
+        position: fixed; 
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        overflow: hidden;
+        z-index: -2; 
+      }
+
+      .star {
+        position: absolute;
+        background: var(--star-color);
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle var(--duration) linear infinite var(--delay);
+      }
+
+      @keyframes twinkle {
+        0%, 10%, 100% { opacity: 0; transform: scale(0.5); }
+        50% { opacity: 1; transform: scale(1); }
+      }
+
+      .shooting-star {
+        position: absolute;
+        width: 2px;
+        height: 80px;
+        background: linear-gradient(to top, transparent, var(--shooting-star-color));
+        opacity: 0;
+        animation: shoot var(--duration) linear infinite var(--delay);
+        transform: rotate(-45deg);
+        pointer-events: none;
+        z-index: 0;
+        filter: blur(0.5px);
+      }
+
+      @keyframes shoot {
+        0% { transform: translate3d(var(--start-x), var(--start-y), 0) rotate(-45deg); opacity: 0; }
+        10% { opacity: 1; }
+        100% { transform: translate3d(var(--end-x), var(--end-y), 0) rotate(-45deg); opacity: 0; }
+      }
+
+      /* --- TITULO Y BOTONES --- */
+      .titulo {
+        font-family: 'Montserrat', sans-serif;
+        color: #ff3333;
+        font-size: 4.5vmin;
+        font-weight: 700;
+        text-align: center;
+        opacity: 0;
+        animation: fadeInTitle 3s ease-in-out forwards;
+        text-shadow: 0 0 15px rgba(255, 51, 51, 0.9), 0 0 30px rgba(255, 51, 51, 0.7);
+        position: relative; 
+        top: 5vh;
+        letter-spacing: 0.1vmin;
+        width: 90%;
+      }
+
+      @keyframes fadeInTitle {
+        0% { opacity: 0; transform: translateY(-50px) scale(0.8); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .start-audio-btn {
+          background: linear-gradient(45deg, #1f6b8b, #0099cc);
+          color: white;
+          border: none;
+          padding: 2.5vmin 4.5vmin;
+          font-size: 2.8vmin;
+          border-radius: 50px;
+          cursor: pointer;
+          outline: none;
+          box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+          transition: all 0.4s ease;
+          position: relative;
+          opacity: 1; 
+          animation: none;
+          letter-spacing: 0.1vmin;
+          margin-top: 15vh; 
+          z-index: 70; 
+      }
+
+      .show-message-btn {
+        background: linear-gradient(45deg, #e60026, #ff0033);
+        color: white;
+        border: none;
+        padding: 2vmin 4vmin;
+        font-size: 2.5vmin;
+        border-radius: 50px;
+        cursor: pointer;
+        outline: none;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+        transition: all 0.4s ease;
+        position: relative;
+        opacity: 0; /* Empieza oculto */
+        pointer-events: none; /* No clickable hasta que aparezca */
+        letter-spacing: 0.1vmin;
+        margin-top: 20vh;
+      }
+
+      /* Animación para el botón principal DESPUÉS de iniciar la música */
+      .show-message-btn.visible-after-audio {
+          opacity: 1;
+          pointer-events: auto;
+          animation: fadeInButton 3s ease-in-out 0s forwards;
+      }
+
+      @keyframes fadeInButton {
+        0% { opacity: 0; transform: translateY(50px) scale(0.8); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      
+      /* --- CONTENEDOR DEL MENSAJE --- */
+      .mensaje-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+        z-index: 100; 
+        backdrop-filter: blur(5px);
+      }
+      .mensaje-container.visible { opacity: 1; visibility: visible; }
+      .mensaje-content {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 3vmin;
+        max-width: 80%;
+        width: 600px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9);
+        text-align: center;
+        transform: scale(0.9);
+        transition: transform 0.6s ease-out;
+      }
+      .mensaje-container.visible .mensaje-content { transform: scale(1); }
+      .mensaje {
+        color: white;
+        font-size: 2vmin;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        margin-bottom: 3vmin;
+        text-shadow: 0 0 8px rgba(255,255,255,0.4);
+        font-family: 'Poppins', sans-serif;
+        font-weight: 400;
+      }
+      .close-btn {
+        background: linear-gradient(45deg, #ff0033, #e60026);
+        color: white;
+        border: none;
+        padding: 1.2vmin 2.5vmin;
+        font-size: 1.8vmin;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .close-btn:hover {
+        background: linear-gradient(45deg, #e60026, #ff0033);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      }
+
+
+      /* --- FLORES (AJUSTES CLAVE para tamaño y posición de 9 ROSAS MÁS JUNTAS) --- */
+      .flowers-container {
+        position: absolute;
+        bottom: -100vmin; /* Empiezan muy abajo */
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: flex-end; /* Alinea las bases de los tallos */
+        justify-content: center;
+        pointer-events: none;
+        animation: emergeFlowersRamo 8s ease-out 1s forwards;
+        z-index: 1; 
+        width: auto; /* Ancho automático para no limitar el ramo */
+        height: 100%;
+        gap: 0vmin; /* Ya no necesitamos gap externo */
+        background-color: transparent;
+      }
+
+      @keyframes emergeFlowersRamo {
+        0% { bottom: -100vmin; }
+        100% { bottom: -10vh; } /* Posición final: un poco más arriba que antes */
+      }
+
+      .flower {
+        position: relative;
+        transform-origin: bottom center;
+        z-index: 10;
+        --fl-speed: 0.8s;
+        opacity: 0;
+        animation: fadeInFlowerRamo 4s ease-out forwards;
+      }
+
+      /* Ajustes para las 9 rosas: Escala más uniforme y posiciones más compactas */
+      /* Usamos translate para "amontonarlas" */
+      .flower--1 { animation-delay: 2.5s; transform: translate(-18vmin, 0vmin) scale(0.55) rotateY(-25deg) rotateZ(-8deg); z-index: 8; animation-name: fadeInFlowerRamo, moving-flower-1; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 2.5s, 6.5s; }
+      .flower--2 { animation-delay: 3.0s; transform: translate(-9vmin, -5vmin) scale(0.7) rotateY(-10deg) rotateZ(-3deg); z-index: 9; animation-name: fadeInFlowerRamo, moving-flower-2; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 3.0s, 7.0s; }
+      .flower--3 { animation-delay: 3.5s; transform: translate(0vmin, -10vmin) scale(0.9) rotateY(0deg) rotateZ(0deg); z-index: 11; animation-name: fadeInFlowerRamo, moving-flower-3; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 3.5s, 7.5s; }
+      .flower--4 { animation-delay: 4.0s; transform: translate(9vmin, -5vmin) scale(0.7) rotateY(10deg) rotateZ(3deg); z-index: 10; animation-name: fadeInFlowerRamo, moving-flower-4; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 4.0s, 8.0s; }
+      .flower--5 { animation-delay: 4.5s; transform: translate(18vmin, 0vmin) scale(0.55) rotateY(25deg) rotateZ(8deg); z-index: 8; animation-name: fadeInFlowerRamo, moving-flower-5; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 4.5s, 8.5s; }
+
+      /* Nuevas rosas, más grandes y más arriba, ahora más cerca */
+      .flower--6 { animation-delay: 5.0s; transform: translate(-25vmin, -8vmin) scale(0.65) rotateY(-35deg) rotateZ(-12deg); z-index: 7; animation-name: fadeInFlowerRamo, moving-flower-6; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 5.0s, 9.0s; }
+      .flower--7 { animation-delay: 5.5s; transform: translate(-4vmin, -15vmin) scale(0.95) rotateY(-5deg) rotateZ(-1deg); z-index: 12; animation-name: fadeInFlowerRamo, moving-flower-7; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 5.5s, 9.5s; }
+      .flower--8 { animation-delay: 6.0s; transform: translate(4vmin, -15vmin) scale(1.05) rotateY(5deg) rotateZ(1deg); z-index: 13; animation-name: fadeInFlowerRamo, moving-flower-8; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 6.0s, 10.0s; }
+      .flower--9 { animation-delay: 6.5s; transform: translate(25vmin, -8vmin) scale(0.75) rotateY(35deg) rotateZ(12deg); z-index: 7; animation-name: fadeInFlowerRamo, moving-flower-9; animation-duration: 4s, 5s; animation-iteration-count: 1, infinite; animation-delay: 6.5s, 10.5s; }
+
+
+      @keyframes fadeInFlowerRamo {
+        0% { opacity: 0; transform: translateY(20vmin) scale(0.3) rotateY(0deg) rotateZ(0deg); } 
+        100% { opacity: 1; }
+      }
+
+      .flower__leafs {
+        position: relative;
+        animation: blooming-flower 2s backwards;
+        transform-style: preserve-3d;
+      }
+      /* Los delays para las animaciones de las hojas son correctos */
+      .flower__leafs--1 { animation-delay: 1.1s; }
+      .flower__leafs--2 { animation-delay: 1.4s; }
+      .flower__leafs--3 { animation-delay: 1.7s; }
+      .flower__leafs--4 { animation-delay: 2.0s; }
+      .flower__leafs--5 { animation-delay: 2.3s; }
+      .flower__leafs--6 { animation-delay: 2.6s; } 
+      .flower__leafs--7 { animation-delay: 2.9s; } 
+      .flower__leafs--8 { animation-delay: 3.2s; } 
+      .flower__leafs--9 { animation-delay: 3.5s; } 
+
+      .flower__leafs::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform: translate(-50%, -100%);
+        width: 8vmin;
+        height: 8vmin;
+        background-color: var(--rose-red);
+        filter: blur(2vmin);
+      }
+      .flower__leaf {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 8vmin;
+        height: 11vmin;
+        border-radius: 51% 49% 47% 53%/44% 45% 55% 69%;
+        background-color: var(--rose-red);
+        transform-origin: bottom center;
+        opacity: 0.9;
+        box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.5);
+      }
+      .flower__leaf--4 {
+        width: 8vmin; height: 8vmin;
+        transform-origin: bottom left;
+        border-radius: 4vmin 10vmin 4vmin 4vmin;
+        transform: translate(0%, 18%) rotateX(70deg) rotate(-43deg); 
+        background-color: #0c5905;
+        z-index: 1; opacity: 0.8;
+      }
+      .flower__white-circle {
+        position: absolute;
+        left: -3.5vmin; top: -3vmin;
+        width: 9vmin; height: 4vmin;
+        border-radius: 50%; background-color: #fff;
+      }
+      .flower__white-circle::after {
+        content: "";
+        position: absolute;
+        left: 50%; top: 45%;
+        transform: translate(-50%, -50%);
+        width: 60%; height: 60%;
+        border-radius: inherit;
+        background-image:
+            repeating-linear-gradient(135deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 12px),
+            linear-gradient(90deg, rgb(255, 170, 0), rgb(255, 120, 0));
+      }
+      .flower__line {
+        height: 50vmin; 
+        width: 1.5vmin;
+        background-image: linear-gradient(to left, rgba(0,0,0,0.2), transparent, rgba(255,255,255,0.2)),
+                          linear-gradient(to top, transparent 10%, var(--stem-green), var(--leaf-green));
+        box-shadow: inset 0 0 2px rgba(0,0,0,0.5);
+        animation: grow-flower-tree 4s backwards;
+        position: relative;
+        transform-style: preserve-3d; 
+      }
+      
+      /* --- HOJAS ADICIONALES Y BRILLO --- */
+      /* Ajustamos los left para que las hojas estén más cerca del tallo central, ideal para celulares */
+      .flower__line__leaf {
+        --w: 7vmin; --h: calc(var(--w) + 2vmin);
+        position: absolute;
+        width: var(--w); height: var(--h);
+        border-top-right-radius: var(--h);
+        border-bottom-left-radius: var(--h);
+        background-image: linear-gradient(to top, rgba(21, 122, 57, 0.4), var(--leaf-green));
+        box-shadow: 0 0 10px rgba(57, 214, 94, 0.5);
+        animation: grow-leaf var(--fl-speed) backwards, leaf-glow 3s infinite alternate ease-in-out;
+      }
+      .flower__line__leaf--1 { top: 20%; left: 90%; transform: rotate(70deg) rotateY(30deg); animation-delay: 0.5s; }
+      .flower__line__leaf--2 { top: 45%; left: 90%; transform: rotate(70deg) rotateY(30deg); animation-delay: 0.8s; }
+      .flower__line__leaf--3 { top: 12%; left: -460%; transform: rotate(-70deg) rotateY(30deg); animation-delay: 0.7s; }
+      .flower__line__leaf--4 { top: 40%; left: -460%; transform: rotate(-70deg) rotateY(30deg); animation-delay: 1s; }
+      .flower__line__leaf--5 { top: 0; left: 90%; transform-origin: left; transform: rotate(70deg) rotateY(30deg) scale(0.6); animation-delay: 0.3s; }
+      .flower__line__leaf--6 { top: -2%; left: -450%; transform-origin: right; transform: rotate(-70deg) rotateY(30deg) scale(0.6); animation-delay: 0.6s; }
+      .flower__line__leaf--7 { top: 60%; left: 90%; transform: rotate(80deg) rotateY(40deg) scale(0.7); animation-delay: 1.2s; }
+      .flower__line__leaf--8 { top: 75%; left: -460%; transform: rotate(-60deg) rotateY(20deg) scale(0.7); animation-delay: 1.5s; }
+      .flower__line__leaf--9 { top: 30%; left: 90%; transform: rotate(75deg) rotateY(35deg); animation-delay: 1.3s; }
+      .flower__line__leaf--10 { top: 55%; left: -470%; transform: rotate(-65deg) rotateY(25deg); animation-delay: 1.6s; }
+      .flower__line__leaf--11 { top: 25%; left: -450%; transform: rotate(-78deg) rotateY(38deg); animation-delay: 1.8s; }
+      .flower__line__leaf--12 { top: 68%; left: 95%; transform: rotate(62deg) rotateY(22deg); animation-delay: 2.0s; }
+
+
+      /* --- ESPINAS --- */
+      .thorn {
+        position: absolute;
+        width: 1.5vmin;
+        height: 1.5vmin;
+        background-color: #0c4d0c;
+        border-radius: 50% 0 50% 0;
+        transform-origin: bottom left;
+        box-shadow: 0 0 5px rgba(12, 77, 12, 0.7);
+        animation: thorn-glow 3s infinite alternate ease-in-out;
+      }
+      .thorn--1 { top: 15%; left: 80%; transform: rotate(135deg); }
+      .thorn--2 { top: 35%; left: -300%; transform: rotate(-135deg); }
+      .thorn--3 { top: 55%; left: 85%; transform: rotate(135deg); }
+      .thorn--4 { top: 70%; left: -320%; transform: rotate(-135deg); }
+
+
+      /* --- Animaciones de Brillo y Movimiento --- */
+      @keyframes leaf-glow {
+        0% { box-shadow: 0 0 5px rgba(57, 214, 94, 0.3); }
+        100% { box-shadow: 0 0 15px rgba(57, 214, 94, 0.8); }
+      }
+      @keyframes thorn-glow {
+        0% { box-shadow: 0 0 3px rgba(12, 77, 12, 0.5); }
+        100% { box-shadow: 0 0 10px rgba(12, 77, 12, 1); }
+      }
+      
+      .flower__light {
+        position: absolute; bottom: 0vmin;
+        width: 1vmin; height: 1vmin;
+        background-color: var(--rose-red);
+        border-radius: 50%;
+        filter: blur(0.2vmin);
+        animation: light-ans 4s linear infinite backwards;
+      }
+      .flower__light:nth-child(odd) { background-color: #ff8c00; }
+      .flower__light--1 { left: -2vmin; animation-delay: 1s; }
+      .flower__light--2 { left: 3vmin; animation-delay: 0.5s; }
+      .flower__light--3 { left: -6vmin; animation-delay: 0.3s; }
+      .flower__light--4 { left: 6vmin; animation-delay: 0.9s; }
+      .flower__light--5 { left: -1vmin; animation-delay: 1.5s; }
+      .flower__light--6 { left: -4vmin; animation-delay: 3s; }
+      .flower__light--7 { left: 3vmin; animation-delay: 2s; }
+      .flower__light--8 { left: -6vmin; animation-delay: 3.5s; }
+
+      /* Animaciones de movimiento para las 9 flores (ajustadas para nuevas posiciones) */
+      @keyframes moving-flower-1 { 0%, 100% { transform: translate(-18vmin, 0vmin) scale(0.55) rotateY(-25deg) rotateZ(-8deg); } 50% { transform: translate(-19vmin, 0vmin) rotateY(-27deg) rotateZ(-9deg) scale(0.55); } }
+      @keyframes moving-flower-2 { 0%, 100% { transform: translate(-9vmin, -5vmin) scale(0.7) rotateY(-10deg) rotateZ(-3deg); } 50% { transform: translate(-10vmin, -5.5vmin) rotateY(-12deg) rotateZ(-4deg) scale(0.7); } }
+      @keyframes moving-flower-3 { 0%, 100% { transform: translate(0vmin, -10vmin) scale(0.9) rotateY(0deg) rotateZ(0deg); } 50% { transform: translate(0vmin, -10.5vmin) rotateY(0deg) rotateZ(0deg) scale(0.9); } }
+      @keyframes moving-flower-4 { 0%, 100% { transform: translate(9vmin, -5vmin) scale(0.7) rotateY(10deg) rotateZ(3deg); } 50% { transform: translate(10vmin, -5.5vmin) rotateY(12deg) rotateZ(4deg) scale(0.7); } }
+      @keyframes moving-flower-5 { 0%, 100% { transform: translate(18vmin, 0vmin) scale(0.55) rotateY(25deg) rotateZ(8deg); } 50% { transform: translate(19vmin, 0vmin) rotateY(27deg) rotateZ(9deg) scale(0.55); } }
+      @keyframes moving-flower-6 { 0%, 100% { transform: translate(-25vmin, -8vmin) scale(0.65) rotateY(-35deg) rotateZ(-12deg); } 50% { transform: translate(-26vmin, -8.5vmin) rotateY(-37deg) rotateZ(-13deg) scale(0.65); } } 
+      @keyframes moving-flower-7 { 0%, 100% { transform: translate(-4vmin, -15vmin) scale(0.95) rotateY(-5deg) rotateZ(-1deg); } 50% { transform: translate(-5vmin, -15.5vmin) rotateY(-7deg) rotateZ(-2deg) scale(0.95); } } 
+      @keyframes moving-flower-8 { 0%, 100% { transform: translate(4vmin, -15vmin) scale(1.05) rotateY(5deg) rotateZ(1deg); } 50% { transform: translate(5vmin, -15.5vmin) rotateY(7deg) rotateZ(2deg) scale(1.05); } } 
+      @keyframes moving-flower-9 { 0%, 100% { transform: translate(25vmin, -8vmin) scale(0.75) rotateY(35deg) rotateZ(12deg); } 50% { transform: translate(26vmin, -8.5vmin) rotateY(37deg) rotateZ(13deg) scale(0.75); } } 
+      
+      @keyframes blooming-flower {
+        0% { opacity: 0; transform: scale(0); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes grow-flower-tree {
+        0% { transform: scale(1, 0); }
+        100% { transform: scale(1, 1); }
+      }
+      @keyframes grow-leaf {
+        0% { opacity: 0; transform: scale(0); }
+        100% { opacity: 1; }
+      }
+      @keyframes light-ans {
+        0% { transform: translateY(0) scale(1); opacity: 1; }
+        20% { transform: translateY(-5vmin) scale(0.8); opacity: 0.8; }
+        40% { transform: translateY(-10vmin) scale(0.6); opacity: 0.6; }
+        60% { transform: translateY(-15vmin) scale(0.4); opacity: 0.4; }
+        80% { transform: translateY(-20vmin) scale(0.2); opacity: 0.2; }
+        100% { transform: translateY(-25vmin) scale(0); opacity: 0; }
+      }
+
+
+      /* --- RESPONSIVIDAD (BREAKPOINT PRINCIPAL para Celulares) --- */
+      @media only screen and (max-width: 768px) {
+        .titulo { font-size: 5.5vmin; top: 3vh; } /* Título más grande en móvil */
+        .start-audio-btn { font-size: 3vmin; padding: 2.5vmin 4vmin; margin-top: 10vh; }
+        .show-message-btn { font-size: 2.5vmin; padding: 2vmin 3.5vmin; margin-top: 15vh; }
+        .mensaje-content { padding: 3vmin; max-width: 90%; width: auto; }
+        .mensaje { font-size: 2.2vmin; } /* Texto del mensaje más grande */
+        .close-btn { font-size: 2vmin; padding: 1.5vmin 2.5vmin; }
+        
+        @keyframes emergeFlowersRamo {
+            0% { bottom: -100vmin; }
+            100% { bottom: -15vh; } /* Rosas un poco más abajo en móvil si es necesario */
+        }
+
+        /* AJUSTE MÓVIL: Escala y posición de las flores para que estén más juntas */
+        /* Reducimos las distancias de translate para agruparlas */
+        .flower--1 { transform: translate(-14vmin, 0vmin) scale(0.5) rotateY(-20deg) rotateZ(-6deg); }
+        .flower--2 { transform: translate(-7vmin, -3vmin) scale(0.65) rotateY(-8deg) rotateZ(-2deg); }
+        .flower--3 { transform: translate(0vmin, -6vmin) scale(0.85) rotateY(0deg) rotateZ(0deg); }
+        .flower--4 { transform: translate(7vmin, -3vmin) scale(0.65) rotateY(8deg) rotateZ(2deg); }
+        .flower--5 { transform: translate(14vmin, 0vmin) scale(0.5) rotateY(20deg) rotateZ(6deg); }
+        .flower--6 { transform: translate(-19vmin, -5vmin) scale(0.6) rotateY(-28deg) rotateZ(-9deg); } 
+        .flower--7 { transform: translate(-3vmin, -10vmin) scale(0.9) rotateY(-3deg) rotateZ(-1deg); } 
+        .flower--8 { transform: translate(3vmin, -10vmin) scale(1.0) rotateY(3deg) rotateZ(1deg); } 
+        .flower--9 { transform: translate(19vmin, -5vmin) scale(0.7) rotateY(28deg) rotateZ(9deg); } 
+
+        /* Ajustamos las animaciones de movimiento para las nuevas posiciones en móvil */
+        @keyframes moving-flower-1 { 0%, 100% { transform: translate(-14vmin, 0vmin) scale(0.5) rotateY(-20deg) rotateZ(-6deg); } 50% { transform: translate(-15vmin, -0.5vmin) rotateY(-22deg) rotateZ(-7deg) scale(0.5); } }
+        @keyframes moving-flower-2 { 0%, 100% { transform: translate(-7vmin, -3vmin) scale(0.65) rotateY(-8deg) rotateZ(-2deg); } 50% { transform: translate(-8vmin, -3.5vmin) rotateY(-10deg) rotateZ(-3deg) scale(0.65); } }
+        @keyframes moving-flower-3 { 0%, 100% { transform: translate(0vmin, -6vmin) scale(0.85) rotateY(0deg) rotateZ(0deg); } 50% { transform: translate(0vmin, -6.5vmin) rotateY(0deg) rotateZ(0deg) scale(0.85); } }
+        @keyframes moving-flower-4 { 0%, 100% { transform: translate(7vmin, -3vmin) scale(0.65) rotateY(8deg) rotateZ(2deg); } 50% { transform: translate(8vmin, -3.5vmin) rotateY(10deg) rotateZ(-3deg) scale(0.65); } }
+        @keyframes moving-flower-5 { 0%, 100% { transform: translate(14vmin, 0vmin) scale(0.5) rotateY(20deg) rotateZ(6deg); } 50% { transform: translate(15vmin, -0.5vmin) rotateY(22deg) rotateZ(7deg) scale(0.5); } }
+        @keyframes moving-flower-6 { 0%, 100% { transform: translate(-19vmin, -5vmin) scale(0.6) rotateY(-28deg) rotateZ(-9deg); } 50% { transform: translate(-20vmin, -5.5vmin) rotateY(-30deg) rotateZ(-10deg) scale(0.6); } } 
+        @keyframes moving-flower-7 { 0%, 100% { transform: translate(-3vmin, -10vmin) scale(0.9) rotateY(-3deg) rotateZ(-1deg); } 50% { transform: translate(-4vmin, -10.5vmin) rotateY(-5deg) rotateZ(-2deg) scale(0.9); } } 
+        @keyframes moving-flower-8 { 0%, 100% { transform: translate(3vmin, -10vmin) scale(1.0) rotateY(3deg) rotateZ(1deg); } 50% { transform: translate(4vmin, -10.5vmin) rotateY(5deg) rotateZ(2deg) scale(1.0); } } 
+        @keyframes moving-flower-9 { 0%, 100% { transform: translate(19vmin, -5vmin) scale(0.7) rotateY(28deg) rotateZ(9deg); } 50% { transform: translate(20vmin, -5.5vmin) rotateY(30deg) rotateZ(10deg) scale(0.7); } } 
+
+
+        .flower__line { height: 35vmin; } /* Tallos más cortos para que el ramo no sea tan alto */ 
+        .flower__line__leaf { --w: 5vmin; --h: calc(var(--w) + 1.5vmin); }
+        /* Ajuste de hojas en móvil para que estén más cerca del tallo */
+        .flower__line__leaf--1 { left: 95%; transform: rotate(60deg) rotateY(25deg); }
+        .flower__line__leaf--2 { left: 95%; transform: rotate(70deg) rotateY(25deg); }
+        .flower__line__leaf--3 { left: -500%; transform: rotate(-60deg) rotateY(25deg); }
+        .flower__line__leaf--4 { left: -500%; transform: rotate(-70deg) rotateY(25deg); }
+        .flower__line__leaf--5 { left: 95%; transform: rotate(60deg) rotateY(25deg) scale(0.5); }
+        .flower__line__leaf--6 { left: -500%; transform: rotate(-60deg) rotateY(25deg) scale(0.5); }
+        .flower__line__leaf--7 { left: 95%; transform: rotate(75deg) rotateY(30deg) scale(0.6); }
+        .flower__line__leaf--8 { left: -500%; transform: rotate(-55deg) rotateY(20deg) scale(0.6); }
+        .flower__line__leaf--9 { left: 95%; transform: rotate(65deg) rotateY(28deg); }
+        .flower__line__leaf--10 { left: -500%; transform: rotate(-68deg) rotateY(22deg); }
+        .flower__line__leaf--11 { left: -500%; transform: rotate(-72deg) rotateY(32deg); }
+        .flower__line__leaf--12 { left: 95%; transform: rotate(58deg) rotateY(20deg); }
+
+
+        .thorn--1 { top: 18%; left: 88%; }
+        .thorn--2 { top: 38%; left: -310%; }
+        .thorn--3 { top: 58%; left: 90%; }
+        .thorn--4 { top: 73%; left: -330%; }
+      }
+
+      /* Desktop específico si es necesario, pero los valores base ya funcionan bien */
+      @media only screen and (min-width: 769px) {
+        .titulo { font-size: 4.5vmin; top: 5vh; }
+        .start-audio-btn { font-size: 2.8vmin; padding: 2.5vmin 4.5vmin; margin-top: 15vh; }
+        .show-message-btn { font-size: 2.5vmin; padding: 2vmin 4vmin; margin-top: 20vh; }
+        .mensaje { font-size: 2vmin; }
+        .close-btn { font-size: 1.8vmin; padding: 1.2vmin 2.5vmin; }
+        .flower__line { height: 50vmin; }
+        .flower__line__leaf { --w: 7vmin; --h: calc(var(--w) + 2vmin); }
+      }
+
+    </style>
+  </head>
+  <body>
+
+    <audio id="background-music" loop>
+        <source src="tu_musica_de_fondo.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <div class="night" id="starry-night"></div>
+    
+    <div class="main-content">
+        <div class="titulo">
+          FELIZ CUMPLEAÑOS ABI TE QUIERO MUCHO ❤️
+        </div>
+
+        
+        <button class="start-audio-btn" id="start-audio-btn" ontouchstart="startMusic()" onclick="startMusic()">
+          Toca para empezar la experiencia (Necesario en Móviles)
+        </button>
+
+        <button class="show-message-btn" id="show-message-btn" onclick="toggleMessage()">
+          ¡Haz clic para tu mensaje!
+        </button>
+    </div>
+
+    <div class="mensaje-container" id="message-popup">
+      <div class="mensaje-content">
+        <div class="mensaje">
+          Feliz cumpleaños, Abi 🌷
+          No sé cómo explicarlo, pero hay algo en ti que simplemente me puede.
+          Esa forma tuya de reír, de enojarte, de hablar… todo eso que te hace ser tú, es lo que más valoro.
+          Solo quiero que sepas que te quiero mucho, más de lo que suelo decir, más de lo que demuestro a veces.
+          Y que si un día el mundo se pone en tu contra, yo estaría ahí, sin pensarlo dos veces, haciendo lo imposible solo para verte bien. 💛
+          Porque no hay nada que me importe más que tu tranquilidad, tu sonrisa y saber que estás feliz.
+          - Quizás no soy perfecto, pero mi cariño por ti sí lo es: real, constante y sin condiciones.
+          Feliz día, Abi.
+          Ojalá la vida te dé todo lo que mereces… y si no lo hace, yo haré lo que esté en mis manos para que así sea. 🌻
+        </div>
+        <button class="close-btn" onclick="toggleMessage()">Cerrar</button>
+      </div>
+    </div>
+
+    <div class="flowers-container">
+      
+      
+      <div class="flower flower--1">
+        <div class="flower__leafs flower__leafs--1">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--5"></div>
+          <div class="flower__line__leaf flower__line__leaf--6"></div>
+          <div class="flower__line__leaf flower__line__leaf--7"></div>
+          <div class="thorn thorn--1"></div>
+          <div class="thorn thorn--3"></div>
+        </div>
+      </div>
+      
+      
+      <div class="flower flower--2">
+        <div class="flower__leafs flower__leafs--2">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--5"></div>
+          <div class="flower__line__leaf flower__line__leaf--6"></div>
+          <div class="flower__line__leaf flower__line__leaf--7"></div>
+          <div class="flower__line__leaf flower__line__leaf--8"></div>
+          <div class="thorn thorn--1"></div>
+          <div class="thorn thorn--2"></div>
+          <div class="thorn thorn--3"></div>
+          <div class="thorn thorn--4"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--3">
+        <div class="flower__leafs flower__leafs--3">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--8"></div>
+          <div class="thorn thorn--2"></div>
+          <div class="thorn thorn--4"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--4">
+        <div class="flower__leafs flower__leafs--4">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--5"></div>
+          <div class="flower__line__leaf flower__line__leaf--6"></div>
+          <div class="flower__line__leaf flower__line__leaf--7"></div>
+          <div class="thorn thorn--1"></div>
+          <div class="thorn thorn--3"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--5">
+        <div class="flower__leafs flower__leafs--5">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--8"></div>
+          <div class="thorn thorn--2"></div>
+          <div class="thorn thorn--4"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--6">
+        <div class="flower__leafs flower__leafs--6">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--9"></div>
+          <div class="thorn thorn--1"></div>
+          <div class="thorn thorn--3"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--7">
+        <div class="flower__leafs flower__leafs--7">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--10"></div>
+          <div class="thorn thorn--2"></div>
+          <div class="thorn thorn--4"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--8">
+        <div class="flower__leafs flower__leafs--8">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--11"></div>
+          <div class="thorn thorn--1"></div>
+          <div class="thorn thorn--3"></div>
+        </div>
+      </div>
+
+      
+      <div class="flower flower--9">
+        <div class="flower__leafs flower__leafs--9">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--12"></div>
+          <div class="thorn thorn--2"></div>
+          <div class="thorn thorn--4"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      // Referencias a elementos
+      const music = document.getElementById('background-music');
+      const startAudioBtn = document.getElementById('start-audio-btn');
+      const showMessageBtn = document.getElementById('show-message-btn'); 
+
+      // --- FUNCIÓN DE INICIO DE MÚSICA A PRUEBA DE FALLOS EN MÓVILES ---
+      // Esta función se llama con ontouchstart/onclick para asegurar el inicio del audio
+      function startMusic() {
+          // Intentar reproducir inmediatamente al tocar
+          music.volume = 0.5;
+          
+          // La clave es manejar la Promesa de play()
+          music.play()
+              .then(() => {
+                  // Éxito: La música comenzó
+                  startAudioBtn.style.display = 'none'; 
+                  showMessageBtn.classList.add('visible-after-audio');
+              })
+              .catch(error => {
+                  // Falla: (El navegador lo bloqueó). Avisar y ofrecer una alternativa sin audio.
+                  console.error('Error al intentar reproducir el audio:', error);
+                  
+                  // Cambiar el texto y estilo del botón para el siguiente clic
+                  startAudioBtn.textContent = 'Música bloqueada. Toca para ver el mensaje.';
+                  startAudioBtn.style.background = 'linear-gradient(45deg, #e60026, #ff0033)'; 
+                  
+                  // Reasignar el evento: el siguiente toque abre el mensaje
+                  startAudioBtn.onclick = startAudioBtn.ontouchstart = function() {
+                      startAudioBtn.style.display = 'none';
+                      // Simular el inicio exitoso para que el botón principal aparezca, 
+                      // y abrir el mensaje.
+                      showMessageBtn.classList.add('visible-after-audio'); 
+                      toggleMessage();
+                  }; 
+              });
+      }
+
+      // Función para mostrar/ocultar el mensaje (solo maneja el popup)
+      function toggleMessage() {
+        // Bloquear si el botón de inicio de audio todavía está visible
+        if (startAudioBtn.style.display !== 'none') {
+            return; 
+        }
+
+        const messagePopup = document.getElementById('message-popup');
+        messagePopup.classList.toggle('visible');
+        
+        if (messagePopup.classList.contains('visible')) {
+          showMessageBtn.style.opacity = '0';
+          showMessageBtn.style.pointerEvents = 'none';
+        } else {
+          showMessageBtn.style.opacity = '1';
+          showMessageBtn.style.pointerEvents = 'auto';
+        }
+      }
+
+      // JavaScript para las estrellas estáticas y fugaces
+      const starryNight = document.getElementById('starry-night');
+      const numStars = 150;
+      for (let i = 0; i < numStars; i++) {
+        let star = document.createElement('div');
+        star.className = 'star';
+        star.style.width = star.style.height = `${Math.random() * 2 + 1}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+        star.style.setProperty('--delay', `${Math.random() * 5}s`);
+        starryNight.appendChild(star);
+      }
+
+      const numShootingStars = 5;
+      for (let i = 0; i < numShootingStars; i++) {
+        let shootingStar = document.createElement('div');
+        shootingStar.className = 'shooting-star';
+        
+        const startX = Math.random() * 150 - 50;
+        const startY = Math.random() * 100 - 50;
+        const endX = startX + 70;
+        const endY = startY + 70;
+
+        shootingStar.style.setProperty('--start-x', `${startX}vw`);
+        shootingStar.style.setProperty('--start-y', `${startY}vh`);
+        shootingStar.style.setProperty('--end-x', `${endX}vw`);
+        shootingStar.style.setProperty('--end-y', `${endY}vh`);
+        shootingStar.style.setProperty('--duration', `${Math.random() * 4 + 3}s`);
+        shootingStar.style.setProperty('--delay', `${Math.random() * 10}s`);
+
+        starryNight.appendChild(shootingStar);
+      }
+    </script>
+  </body>
+</html>
